@@ -1,0 +1,6 @@
+# Backup / archive files
+*.zip
+
+# macOS metadata
+.DS_Store
+**/.DS_Store
