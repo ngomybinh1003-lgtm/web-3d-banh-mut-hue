@@ -54,12 +54,28 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--gold);font:600 18px var(--serif);transition:opacity .4s;z-index:20}
 [hidden]:not([hidden=until-found i]){display:none!important}
 #err{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--fg);background:var(--bg);z-index:25}
-@media (max-width:640px){
-  h1{font-size:23px}
+@media (max-width:768px){
+  h1{font-size:22px}
   header p{font-size:12px}
-  #chips{top:72px}
+  #chips{top:70px}
   #chips button,#views button{padding:6px 10px;font-size:11.5px}
   #hint{display:none}
+  #panel{
+    left:12px;
+    right:12px;
+    width:calc(100% - 24px);
+    bottom:calc(max(16px,calc(env(safe-area-inset-bottom,0px) + 8px)) + 54px);
+    max-height:36vh;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:10px 12px;
+    border-radius:12px;
+  }
+  #panel h2{font-size:16px}
+  #panel p{margin:3px 0 4px;font-size:11.5px;line-height:1.38}
+  #panel .meta{margin:0 0 8px;padding-top:5px;font-size:11px;line-height:1.35}
+  #panel .row{gap:5px}
+  #panel button{padding:6px 10px;font-size:11.5px}
 }
 @media (prefers-reduced-motion:reduce){#load{transition:none}}
 </style>
@@ -377,12 +393,20 @@ function update(dt){
 }
 function world(n,pm){const l=M.trs(n.t,n.q,[1,1,1]);n.W=M.mul(pm,l);for(const c of n.kids)world(nodes[c],n.W)}
 /* ---------- camera ---------- */
-const cam={yaw:.45,pitch:.5,dist:.95,tgt:[0,.085,0],to:null};
+const isMobile=()=>{const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;return w<=768||w<h};
+const mobFactor=()=>{const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,a=w/Math.max(1,h);if(!(w<=768||a<1))return 1;return a<1?clamp(1.0/Math.max(.5,a),1.22,1.95):1.15};
+const defDist=()=>.95*mobFactor();
+const focusDist=()=>.5*(isMobile()?Math.min(1.6,mobFactor()*.88):1);
+const maxCamDist=()=>isMobile()?3.2:2.2;
+const cam={yaw:.45,pitch:.5,dist:defDist(),tgt:[0,.085,0],to:null};
 let VP,eye,IVP;
 function camera(){const a=cv.width/cv.height,cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);
  eye=[cam.tgt[0]+cam.dist*cp*sy,cam.tgt[1]+cam.dist*sp,cam.tgt[2]+cam.dist*cp*cy];
  const up=[-sp*sy,cp,-sp*cy];
- const pr=M.persp(.6,a,.03,6),vw=M.look(eye,cam.tgt,up);VP=M.mul(pr,vw);IVP=M.inv(VP)}
+ const pr=M.persp(.6,a,.03,8);
+ if(isMobile()){pr[9]=-.30}
+ const vw=M.look(eye,cam.tgt,up);VP=M.mul(pr,vw);IVP=M.inv(VP)}
+addEventListener('resize',()=>{if(!sel&&!cam.to)cam.dist=clamp(cam.dist,defDist()*.85,maxCamDist())});
 const TAU=Math.PI*2,wrapA=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI};
 function viewTo(y,p,x){cam.to=Object.assign({yaw:y,pitch:p},x||{})}
 function ray(px,py){const x=px/cv.clientWidth*2-1,y=1-py/cv.clientHeight*2;
@@ -472,9 +496,9 @@ function pup(e){if(!drag)return;const d=drag;drag=null;cv.classList.remove('drag
  else if(d.hit&&d.hit.kind==='lid'&&d.moved<6)setOpen(Tt===0)}
 cv.addEventListener('pointerdown',pdown);cv.addEventListener('pointermove',pmove);cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
 cv.addEventListener('pointerleave',()=>{hover=null;hoverLid=false;$('tip').hidden=true});
-cv.addEventListener('wheel',e=>{e.preventDefault();if(drag&&drag.box){rotBox(drag.box,-e.deltaY*.004);return}cam.dist=Math.max(.3,Math.min(2.2,cam.dist*Math.exp(e.deltaY*.0012)))},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(drag&&drag.box){rotBox(drag.box,-e.deltaY*.004);return}cam.dist=Math.max(.3,Math.min(maxCamDist(),cam.dist*Math.exp(e.deltaY*.0012)))},{passive:false});
 const tp=new Map();cv.addEventListener('pointerdown',e=>tp.set(e.pointerId,[e.clientX,e.clientY]));
-cv.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;const o=tp.get(e.pointerId);tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){const a=[...tp.values()];const dn=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);const q=a[0][0]===e.clientX&&a[0][1]===e.clientY?a[1]:a[0];const so=Math.hypot(o[0]-q[0],o[1]-q[1]);if(so>0&&dn>0)cam.dist=Math.max(.3,Math.min(2.2,cam.dist*so/dn))}});
+cv.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;const o=tp.get(e.pointerId);tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){const a=[...tp.values()];const dn=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);const q=a[0][0]===e.clientX&&a[0][1]===e.clientY?a[1]:a[0];const so=Math.hypot(o[0]-q[0],o[1]-q[1]);if(so>0&&dn>0)cam.dist=Math.max(.3,Math.min(maxCamDist(),cam.dist*so/dn))}});
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>tp.delete(e.pointerId));
 function setOpen(v){Tt=v?2.5:0;if(!v){for(const b of boxes){b.held=false;b.tgt=[0,0];b.lt=0;b.pt=0;b.kt=0;b.ryt=0}deselect()}$('bOpen').textContent=v?'Đóng hộp':'Mở hộp'}
 function toggleLid(b){b.lt=b.lt?0:1;if(!b.lt){b.pt=0;b.kt=0}}
@@ -483,8 +507,8 @@ function togglePop(b){if(b.pt)b.pt=0;else{b.pt=1;b.lt=1}}
 function rotBox(b,a){b.ryt+=a}
 function toggleOut(b){const far=Math.hypot(b.pos[0],b.pos[1])>.03;if(far){b.lt=0;b.pt=0;b.kt=0;b.ryt=0;b.tgt=[0,0]}else b.tgt=[b.out[0]*OUTD*1.3,b.out[1]*OUTD*1.3]}
 function selectBox(b){if(!isOpen()&&Tt===0)setOpen(true);sel=b;focus(b);$('panel').hidden=false;$('pTitle').textContent=b.label;$('pDesc').textContent=b.desc;$('pMeta').innerHTML='<strong>Nguyên liệu:</strong> '+b.ingredients;syncUI()}
-function deselect(){sel=null;$('panel').hidden=true;viewTo(cam.yaw,.5,{tgt:[0,.085,0],dist:.95});syncUI()}
-function focus(b){const o=b.n.t0,wx=o[0]+b.pos[0],wz=o[2]+b.pos[1];viewTo(Math.atan2(b.out[0],b.out[1]),1.0,{tgt:[wx,.1,wz],dist:.5})}
+function deselect(){sel=null;$('panel').hidden=true;viewTo(cam.yaw,.5,{tgt:[0,.085,0],dist:defDist()});syncUI()}
+function focus(b){const o=b.n.t0,wx=o[0]+b.pos[0],wz=o[2]+b.pos[1];viewTo(Math.atan2(b.out[0],b.out[1]),1.0,{tgt:[wx,.1,wz],dist:focusDist()})}
 function syncUI(){for(const c of document.querySelectorAll('[data-box]'))c.classList.toggle('on',!!sel&&sel.key===c.dataset.box);
  if(sel){$('bLid').textContent=sel.lt?'Đóng nắp':'Mở nắp';$('bPop').textContent=sel.pt?'Hạ lớp tranh':'Nâng lớp tranh';$('bCake').textContent=sel.kt?'Cất bánh vào':'Lấy bánh ra';$('bOut').textContent=Math.hypot(sel.pos[0],sel.pos[1])>.03?'Đặt hộp về chỗ':'Tháo hộp ra'}}
 $('bCake').onclick=()=>{if(sel){toggleCake(sel);syncUI()}};$('bLid').onclick=()=>sel&&toggleLid(sel);$('bPop').onclick=()=>sel&&togglePop(sel);$('bOut').onclick=()=>{if(sel){toggleOut(sel);const b=sel;setTimeout(()=>focus(b),30)}};$('bBack').onclick=deselect;$('bRotL').onclick=()=>sel&&rotBox(sel,Math.PI/4);$('bRotR').onclick=()=>sel&&rotBox(sel,-Math.PI/4);
@@ -492,8 +516,8 @@ for(const c of document.querySelectorAll('[data-box]'))c.onclick=()=>selectBox(b
 let lastHint='';
 function setHint(){syncUI();const h=isOpen()?sel?'Bấm nắp để mở · bấm tranh để nâng · kéo để di chuyển · giữ hộp + cuộn chuột hoặc Q/E để xoay hộp':'Bấm vào một hộp con để chọn · bấm nắp hộp lớn để đóng · kéo nền để xoay':'Bấm vào nắp để mở · kéo để xoay mọi hướng · cuộn để phóng to';if(h!==lastHint){lastHint=h;$('hint').textContent=h}}
 $('bOpen').onclick=()=>setOpen(Tt===0);
-$('bReset').onclick=()=>{for(const b of boxes){b.held=false;b.tgt=[0,0];b.lt=0;b.pt=0;b.kt=0;b.ryt=0}sel=null;$('panel').hidden=true;syncUI();viewTo(.45,.5,{tgt:[0,.085,0],dist:.95})};
-for(const v of document.querySelectorAll('[data-view]')){v.onclick=()=>{const[y,p]=v.dataset.view.split(',').map(Number);viewTo(y,p)}}
+$('bReset').onclick=()=>{for(const b of boxes){b.held=false;b.tgt=[0,0];b.lt=0;b.pt=0;b.kt=0;b.ryt=0}sel=null;$('panel').hidden=true;syncUI();viewTo(.45,.5,{tgt:[0,.085,0],dist:defDist()})};
+for(const v of document.querySelectorAll('[data-view]')){v.onclick=()=>{const[y,p]=v.dataset.view.split(',').map(Number);viewTo(y,p,isMobile()?{dist:defDist(),tgt:[0,.085,0]}:undefined)}}
 addEventListener('keydown',e=>{if(sel&&(e.code==='KeyQ'||e.code==='KeyE'))rotBox(sel,e.code==='KeyQ'?Math.PI/4:-Math.PI/4);if(e.code==='Space'&&e.target===document.body){e.preventDefault();setOpen(Tt===0)}});
 /* ---------- audio ---------- */
 const bAudio=$('bAudio'),bgm=$('bgm');
