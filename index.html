@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ngự Vị 3D – Di sản Vị giác Huế</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238b1a1a'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%23e8be69' stroke-width='3'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%23e8be69'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
 <meta name="description" content="Mô hình 3D tương tác của hộp quà Ngự Vị – bộ sưu tập bánh mứt đặc sản cung đình Huế gồm hộp đôi nhung đỏ ép kim hoa sen, tiểu cảnh Ngọ Môn và 4 hộp đặc sản pop-up nhiều lớp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -158,27 +159,137 @@ void main(){
  if(uHT<.5)base=lin(uC.rgb);
  float met=uMet,rou=uRou;if(uHM>.5){vec3 m=texture(uMR,vU).rgb;rou*=m.g;met*=m.b;}
  vec3 N=normalize(vN);vec3 V=normalize(uCam-vW);if(!gl_FrontFacing)N=-N;
- vec3 L1=normalize(vec3(.45,.9,.55)),L2=normalize(vec3(-.7,.35,-.35));
- float d1=max(dot(N,L1),0.),d2=max(dot(N,L2),0.);
- vec3 amb=mix(vec3(.16,.13,.12),vec3(.42,.42,.46),N.y*.5+.5);
- vec3 diff=amb+vec3(1.0,.95,.88)*d1*1.05+vec3(.55,.6,.75)*d2*.4;
- vec3 R=reflect(-V,N);vec3 env=mix(vec3(.10,.08,.07),vec3(1.0,.95,.85),clamp(R.y*.5+.5,0.,1.));
- vec3 H=normalize(L1+V);float sp=pow(max(dot(N,H),0.),mix(8.,120.,1.-rou))*(1.-rou)*.6;
- vec3 col=base*(1.-met)*diff+met*base*env*1.5+vec3(sp)*(.25+met);
- float rim=pow(1.-max(dot(N,V),0.),3.);col+=uSheen*rim*vec3(.55,.08,.08)*.5;
+ vec3 L1=normalize(vec3(.56,.82,.48));
+ vec3 L2=normalize(vec3(-.74,.38,.44));
+ vec3 L3=normalize(vec3(-.48,.56,-.76));
+ float d1=max(dot(N,L1),0.),d2=max(dot(N,L2),0.),d3=max(dot(N,L3),0.);
+ vec3 amb=mix(vec3(.24,.16,.10),vec3(.38,.47,.46),N.y*.5+.5);
+ vec3 diff=amb+vec3(1.06,.93,.74)*d1*1.16+vec3(.92,.85,.74)*d2*.32+vec3(1.0,.82,.54)*d3*.46;
+ vec3 R=reflect(-V,N);vec3 env=mix(vec3(.18,.12,.08),vec3(1.0,.92,.78),clamp(R.y*.5+.5,0.,1.));
+ vec3 H=normalize(L1+V);float sp=pow(max(dot(N,H),0.),mix(8.,120.,1.-rou))*(1.-rou)*.62;
+ vec3 H3=normalize(L3+V);float sp3=pow(max(dot(N,H3),0.),mix(10.,96.,1.-rou))*(1.-rou)*.3;
+ vec3 col=base*(1.-met)*diff+met*base*env*1.58+vec3(1.0,.91,.74)*sp*(.26+met)+vec3(1.0,.84,.58)*sp3*(.22+met*.6);
+ float rim=pow(1.-max(dot(N,V),0.),3.);col+=uSheen*rim*vec3(.65,.14,.10)*.48+rim*vec3(.95,.78,.46)*.10;
  col+=uTint*vec3(.05,.04,.012);
- col=col/(1.+col*.25);col=pow(col,vec3(1./2.2));o=vec4(col,1);}`);
-const PG=prog(`#version 300 es
-layout(location=0)in vec2 a;uniform mat4 uVP;out vec2 v;void main(){v=a;gl_Position=uVP*vec4(a.x*1.6,-.001,a.y*1.6,1.);}`,
+ col=col/(1.+col*.24);col=pow(col,vec3(1./2.2));o=vec4(col,1);}`);
+const PBG=prog(`#version 300 es
+layout(location=0)in vec2 a;out vec2 v;void main(){v=a;gl_Position=vec4(a,.9999,1.);}`,
 `#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform vec3 uBg;uniform vec2 uSh;
-void main(){vec2 p=v*1.6;float r=length(p/vec2(.30,.24));float sh=smoothstep(1.35,.35,r)*.55;
- float fade=smoothstep(1.,.2,length(v));vec3 c=uBg*(1.-sh);o=vec4(mix(uBg,c,1.),fade);}`);
+precision highp float;in vec2 v;out vec4 o;
+void main(){
+ vec2 c=vec2(0.,-.06);
+ float d=length((v-c)*vec2(.88,1.02));
+ vec3 center=vec3(.29,.56,.52);
+ vec3 mid=vec3(.10,.30,.28);
+ vec3 edge=vec3(.028,.11,.105);
+ vec3 col=mix(center,mid,smoothstep(.0,.72,d));
+ col=mix(col,edge,smoothstep(.52,1.38,d));
+ float topDark=smoothstep(-.15,1.0,v.y);
+ col=mix(col,edge*.82,topDark*.45);
+ float vig=smoothstep(.65,1.55,length(v));
+ col*=1.-vig*.28;
+ o=vec4(col,1.);
+}`);
+const PG=prog(`#version 300 es
+layout(location=0)in vec2 a;uniform mat4 uVP;out vec2 v;out vec2 vW;
+void main(){v=a;vW=a*2.6;gl_Position=uVP*vec4(vW.x,-.001,vW.y,1.);}`,
+`#version 300 es
+precision highp float;in vec2 v;in vec2 vW;out vec4 o;
+uniform sampler2D uWood;
+uniform vec3 uCam;
+uniform vec4 uBox[4];
+uniform vec4 uBoxSz[4];
+uniform float uOpen;
+float boxSh(vec2 p,vec2 c,vec2 h,float ang,float elev){
+ vec2 off=vec2(-.56,-.48)/max(.82,1.)*(elev*.85+.018);
+ vec2 q=p-c-off;
+ float ca=cos(-ang),sa=sin(-ang);
+ q=vec2(ca*q.x-sa*q.y,sa*q.x+ca*q.y);
+ vec2 d=abs(q)-h;
+ float sdf=length(max(d,0.))+min(max(d.x,d.y),0.);
+ float soft=mix(.038,.095,clamp(elev*6.,0.,1.));
+ float att=mix(1.,.55,clamp(elev*3.2,0.,1.));
+ return smoothstep(soft,-.012,sdf)*att;
+}
+void main(){
+ vec2 uv=vW*1.35+vec2(.5,.5);
+ vec3 wood=pow(texture(uWood,uv).rgb,vec3(2.2));
+ vec3 N=vec3(0.,1.,0.);
+ vec3 V=normalize(uCam-vec3(vW.x,-.001,vW.y));
+ vec3 L1=normalize(vec3(.56,.82,.48));
+ vec3 L3=normalize(vec3(-.48,.56,-.76));
+ float distC=length(vW);
+ float pool=smoothstep(2.15,.18,distC);
+ vec3 diff=vec3(.24,.23,.21)+vec3(1.06,.92,.72)*max(dot(N,L1),0.)*(.52+.58*pool)+vec3(.95,.78,.50)*max(dot(N,L3),0.)*.22;
+ float shMain=boxSh(vW,vec2(0.,0.),vec2(.16,.148),0.,mix(.095,.055,uOpen));
+ float aoMain=smoothstep(.048,-.008,length(max(abs(vW)-vec2(.156,.144),0.))+min(max(abs(vW.x)-.156,abs(vW.y)-.144),0.));
+ float sh=max(shMain*.64,aoMain*.52);
+ for(int i=0;i<4;i++){
+  vec4 bx=uBox[i];
+  vec4 sz=uBoxSz[i];
+  float sb=boxSh(vW,bx.xy,sz.xy,bx.z,bx.w);
+  float aob=smoothstep(.028,-.006,length(max(abs(vW-bx.xy)-sz.xy,0.)));
+  sh=max(sh,max(sb*.58,aob*.42*(1.-clamp(bx.w*5.,0.,1.))));
+ }
+ vec3 H=normalize(L1+V);
+ float sp=pow(max(dot(N,H),0.),28.)*.11*(1.-sh*.7)*pool;
+ vec3 col=wood*diff*(1.-sh*.74)+vec3(1.0,.90,.72)*sp;
+ col=col/(1.+col*.24);
+ col=pow(col,vec3(1./2.2));
+ float fade=smoothstep(2.55,.95,distC);
+ o=vec4(col,fade);
+}`);
 const U=(p,n)=>gl.getUniformLocation(p,n);
 const uL={M:U(P,'uM'),VP:U(P,'uVP'),T:U(P,'uT'),MR:U(P,'uMR'),C:U(P,'uC'),Cam:U(P,'uCam'),HT:U(P,'uHT'),HM:U(P,'uHM'),Met:U(P,'uMet'),Rou:U(P,'uRou'),Sheen:U(P,'uSheen'),Tint:U(P,'uTint')};
-const gVP=U(PG,'uVP'),gBg=U(PG,'uBg');
+const gVP=U(PG,'uVP'),gWood=U(PG,'uWood'),gCam=U(PG,'uCam'),gOpen=U(PG,'uOpen');
+const gBox=[0,1,2,3].map(i=>U(PG,'uBox['+i+']'));
+const gBoxSz=[0,1,2,3].map(i=>U(PG,'uBoxSz['+i+']'));
 const gq=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,gq);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]),gl.STATIC_DRAW);
 const gvao=gl.createVertexArray();gl.bindVertexArray(gvao);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+function makeWoodTex(){
+ const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');
+ const planks=6,ph=1024/planks;let seed=4219;
+ const rand=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+ for(let p=0;p<planks;p++){
+  const py=p*ph,s=(rand()-.5)*18;
+  const r=Math.round(134+s),g=Math.round(88+s*.72),b=Math.round(52+s*.48);
+  x.fillStyle=`rgb(${r},${g},${b})`;x.fillRect(0,py,1024,ph);
+  const pg=x.createLinearGradient(0,py,0,py+ph);
+  pg.addColorStop(0,'rgba(40,20,8,.16)');pg.addColorStop(.5,'rgba(255,224,180,.06)');pg.addColorStop(1,'rgba(40,20,8,.2)');
+  x.fillStyle=pg;x.fillRect(0,py,1024,ph);
+  const wf=.005+rand()*.004,wp=rand()*Math.PI*2,wa=3+rand()*5;
+  for(let i=0;i<60;i++){
+   const gy=py+(i/60)*ph+(rand()-.5)*3,dk=rand()>.32,al=dk?.08+rand()*.16:.05+rand()*.09;
+   x.strokeStyle=dk?`rgba(52,26,10,${al.toFixed(3)})`:`rgba(202,152,102,${al.toFixed(3)})`;
+   x.lineWidth=.8+rand()*2;x.beginPath();
+   for(let px=0;px<=1024;px+=24){
+    const yo=Math.sin(px*wf+wp+i*.18)*wa+Math.sin(px*.017+i*.65)*1.4;
+    if(px===0)x.moveTo(px,gy+yo);else x.lineTo(px,gy+yo);
+   }
+   x.stroke();
+  }
+  const kn=rand()>.35?1:2;
+  for(let k=0;k<kn;k++){
+   const kx=120+rand()*784,ky=py+28+rand()*(ph-56),rx=22+rand()*20,ry=7+rand()*6;
+   for(let rg=4;rg>=1;rg--){
+    x.beginPath();x.ellipse(kx,ky,rx*(rg*.35),ry*(rg*.35),0,0,Math.PI*2);
+    x.strokeStyle=`rgba(48,24,10,${(.11+(5-rg)*.04).toFixed(2)})`;x.lineWidth=1.5;x.stroke();
+   }
+   const kg=x.createRadialGradient(kx,ky,1,kx,ky,rx*.55);
+   kg.addColorStop(0,'rgba(40,18,7,.42)');kg.addColorStop(1,'rgba(40,18,7,0)');
+   x.fillStyle=kg;x.beginPath();x.ellipse(kx,ky,rx*.55,ry*.55,0,0,Math.PI*2);x.fill();
+  }
+  x.fillStyle='rgba(28,14,6,.48)';x.fillRect(0,py,1024,2);
+  x.fillStyle='rgba(214,170,122,.08)';x.fillRect(0,py+2,1024,1.5);
+ }
+ const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+ if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8);
+ return t;
+}
 /* ---------- glTF ---------- */
 let J,BIN,nodes=[],roots=[],texs=[],mats=[],meshes=[];
 const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
@@ -237,7 +348,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const YLOW=.076,YHI=.147,OUTD=.17;
 let T=0,Tt=0,doorL,doorR,lift,mid,boxes=[];
 function restBase(x,z){const ax=Math.abs(x),az=Math.abs(z);if(ax<.152&&az<.143)return .072;if(T>2&&ax>.154&&ax<.345&&az<.145)return .004;return 0}
-function initScene(){doorL=byName('Door_L');doorR=byName('Door_R');lift=byName('Lift');mid=byName('Lift_Mid');
+let woodTex=null;
+function initScene(){woodTex=makeWoodTex();doorL=byName('Door_L');doorR=byName('Door_R');lift=byName('Lift');mid=byName('Lift_Mid');
  boxes=Object.keys(NAMES).map(k=>{const n=byName(k),m=meshes[n.mesh],sh=k.slice(4),rot=(k==='Box_BanhIn'||k==='Box_MeXung');let h=[(m.mx[0]-m.mn[0])/2,(m.mx[1]-m.mn[1])/2,(m.mx[2]-m.mn[2])/2];if(rot)h=[h[2],h[1],h[0]];
   return{n,key:k,label:NAMES[k],desc:DESC[k],ingredients:INGREDIENTS[k],pos:[0,0],tgt:[0,0],y:.072,held:false,by0:m.mn[1],out:OUT[k],half:h,cy:(m.mx[1]+m.mn[1])/2,lid:byName('Lid_'+sh),pop:byName('Pop_'+sh),cuts:nodes.filter(x=>x.name.startsWith('Cut_'+sh+'_')),tabs:nodes.filter(x=>x.name.startsWith('Tab_'+sh+'_')),struts:nodes.filter(x=>x.name.startsWith('Strut_'+sh+'_')),floats:nodes.filter(x=>x.name.startsWith('Float_'+sh+'_')),cakes:nodes.filter(x=>x.name.startsWith('Cake_'+sh+'_')),kt:0,kp:0,kc:0,cr:[],lt:0,lp:0,pt:0,pp:0,ry:0,ryt:0,y0:2*Math.atan2(n.q0[1],n.q0[3]),mn:m.mn,mx:m.mx}})}
 function update(dt){
@@ -285,9 +397,23 @@ function hitBox(r){let best=null,bt=1e9;for(const b of boxes){const inv=M.inv(b.
 function draw(){
  const dpr=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
- gl.viewport(0,0,w,h);gl.clearColor(.106,.082,.078,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+ gl.viewport(0,0,w,h);gl.clearColor(.03,.11,.105,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.disable(gl.CULL_FACE);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);
+ gl.useProgram(PBG);gl.bindVertexArray(gvao);gl.drawArrays(gl.TRIANGLES,0,6);
+ gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
  camera();for(const r of roots)world(nodes[r],M.id());
- gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);if(eye[1]>.002){gl.useProgram(PG);gl.uniformMatrix4fv(gVP,false,VP);gl.uniform3f(gBg,.106,.082,.078);gl.uniform2f(U(PG,'uSh'),0,0);gl.bindVertexArray(gvao);gl.drawArrays(gl.TRIANGLES,0,6)}gl.disable(gl.BLEND);gl.depthMask(true);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ if(eye[1]>.002&&woodTex){
+  gl.useProgram(PG);gl.uniformMatrix4fv(gVP,false,VP);gl.uniform3fv(gCam,eye);gl.uniform1f(gOpen,ease(T/1.6));
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,woodTex);gl.uniform1i(gWood,0);
+  for(let i=0;i<4;i++){
+   const b=boxes[i];
+   if(b){const wx=b.n.t0[0]+b.pos[0],wz=b.n.t0[2]+b.pos[1],ang=b.ry;gl.uniform4f(gBox[i],wx,wz,ang,Math.max(0,b.y));gl.uniform4f(gBoxSz[i],b.half[0],b.half[2],b.half[1],0)}
+   else{gl.uniform4f(gBox[i],99,99,0,0);gl.uniform4f(gBoxSz[i],0,0,0,0)}
+  }
+  gl.bindVertexArray(gvao);gl.drawArrays(gl.TRIANGLES,0,6);
+ }
+ gl.disable(gl.BLEND);
  gl.useProgram(P);gl.uniformMatrix4fv(uL.VP,false,VP);gl.uniform3fv(uL.Cam,eye);gl.uniform1i(uL.T,0);gl.uniform1i(uL.MR,1);
  for(const n of nodes){if(n.mesh===undefined)continue;gl.uniformMatrix4fv(uL.M,false,n.W);gl.uniform1f(uL.Tint,(hover&&(hover.n===n||hover.lid===n||hover.pop===n))||(hoverLid&&lidSet.has(n))?1:0);
   for(const p of meshes[n.mesh].ps){const m=p.mat,pb=m.pbrMetallicRoughness;
@@ -334,7 +460,7 @@ function pmove(e){
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);
  if(drag.box){if(drag.moved>5){const r=ray(e.offsetX,e.offsetY),ph=planeHit(r,drag.py),b=drag.box;
    b.pos=[Math.max(-.5,Math.min(.5,drag.off[0]+ph[0])),Math.max(-.5,Math.min(.5,drag.off[1]+ph[1]))];b.tgt=b.pos.slice()}}
- else{cam.yaw=wrapA(cam.yaw-dx*.007*(Math.cos(cam.pitch)>=0?1:-1));cam.pitch=wrapA(cam.pitch+dy*.006)}
+ else{cam.yaw=wrapA(cam.yaw-dx*.007*(Math.cos(cam.pitch)>=0?1:-1));cam.pitch=clamp(cam.pitch+dy*.006,.05,Math.PI/2-.05)}
  drag.x=e.clientX;drag.y=e.clientY}
 function pup(e){if(!drag)return;const d=drag;drag=null;cv.classList.remove('drag');
  if(d.box){const b=d.box;b.held=false;
