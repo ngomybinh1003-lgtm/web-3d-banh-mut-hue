@@ -54,9 +54,9 @@ header{position:fixed;top:max(18px,env(safe-area-inset-top,0px));left:max(18px,e
   100%{transform:scale(1)}
 }
 @keyframes card-in{
-  0%{opacity:0;transform:translateY(18px) scale(.94)}
-  65%{opacity:1;transform:translateY(-4px) scale(1.02)}
-  100%{opacity:1;transform:translateY(0) scale(1)}
+  0%{opacity:0;transform:translateY(calc(-30% + 18px)) scale(.94)}
+  65%{opacity:1;transform:translateY(calc(-30% - 4px)) scale(1.02)}
+  100%{opacity:1;transform:translateY(-30%) scale(1)}
 }
 @keyframes card-in-mob{
   0%{opacity:0;transform:translate(-50%,22px) scale(.94)}
@@ -65,17 +65,17 @@ header{position:fixed;top:max(18px,env(safe-area-inset-top,0px));left:max(18px,e
 }
 
 #ui-left{position:fixed;left:max(18px,env(safe-area-inset-left,0px));top:max(114px,calc(env(safe-area-inset-top,0px) + 100px));display:flex;flex-direction:column;align-items:center;gap:10px;z-index:6;pointer-events:none}
-#views-img{width:108px;aspect-ratio:1216/3308;filter:drop-shadow(0 8px 18px rgba(0,0,0,.32))}
-#audio-img{width:56px;aspect-ratio:1/1;border-radius:50%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.36));transition:transform .28s cubic-bezier(.34,1.56,.64,1),filter .2s,opacity .2s}
+#views-img{width:124px;aspect-ratio:1216/3308;filter:drop-shadow(0 8px 18px rgba(0,0,0,.32))}
+#audio-img{width:64px;aspect-ratio:1/1;border-radius:50%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.36));transition:transform .28s cubic-bezier(.34,1.56,.64,1),filter .2s,opacity .2s}
 #audio-img:hover{transform:scale(1.04)}
 #audio-img:active{transform:scale(.92)}
 #audio-img.is-muted{filter:grayscale(.55) brightness(.72) drop-shadow(0 6px 14px rgba(0,0,0,.36));opacity:.85}
 #audio-img.is-muted::after{content:"";position:absolute;left:18%;top:47%;width:64%;height:3.5px;border-radius:999px;background:rgba(255,236,210,.92);box-shadow:0 0 4px rgba(0,0,0,.7);transform:rotate(-45deg);pointer-events:none}
 
-#menu-hop-img{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));width:210px;aspect-ratio:2016/1984;z-index:6;filter:drop-shadow(0 10px 22px rgba(0,0,0,.32))}
+#menu-hop-img{position:fixed;right:max(28px,env(safe-area-inset-right,0px));top:max(24px,env(safe-area-inset-top,0px));width:262px;aspect-ratio:2016/1984;z-index:6;filter:drop-shadow(0 10px 22px rgba(0,0,0,.32))}
 #menu-hop-img .hs{border-radius:16px}
 
-#card-wrap{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:min(336px,32vw);aspect-ratio:2198/1792;z-index:7;pointer-events:none;filter:drop-shadow(0 14px 28px rgba(0,0,0,.38))}
+#card-wrap{position:fixed;right:max(28px,env(safe-area-inset-right,0px));top:52%;bottom:auto;left:auto;width:min(374px,34vw);transform:translateY(-30%);transform-origin:right center;aspect-ratio:2198/1792;z-index:7;pointer-events:none;filter:drop-shadow(0 14px 28px rgba(0,0,0,.38))}
 #card-wrap.is-open{animation:card-in .34s cubic-bezier(.34,1.56,.64,1) both}
 .card-layer{position:absolute;inset:0;pointer-events:none}
 /* Cắt nhẹ mép ngoài góc dưới phải để loại bỏ ký hiệu ngôi sao Gemini mà không ảnh hưởng nút bấm */
@@ -92,14 +92,16 @@ header{position:fixed;top:max(18px,env(safe-area-inset-top,0px));left:max(18px,e
   #ui-left{left:max(10px,env(safe-area-inset-left,0px));top:max(76px,calc(env(safe-area-inset-top,0px) + 66px));gap:6px}
   #views-img{width:62px}
   #audio-img{width:40px}
-  #menu-hop-img{right:max(8px,env(safe-area-inset-right,0px));top:max(8px,env(safe-area-inset-top,0px));width:136px}
+  #menu-hop-img{right:max(8px,env(safe-area-inset-right,0px));top:max(8px,env(safe-area-inset-top,0px));width:152px}
   #card-wrap{
     left:50%;
     right:auto;
+    top:auto;
     transform:translateX(-50%);
+    transform-origin:center bottom;
     bottom:max(10px,env(safe-area-inset-bottom,0px));
-    width:min(316px,calc(100vw - 20px));
-    max-height:37vh;
+    width:min(390px,92vw);
+    max-height:40vh;
     overflow-y:auto;
     -webkit-overflow-scrolling:touch;
   }
@@ -472,7 +474,8 @@ function camera(){const a=cv.width/cv.height,cp=Math.cos(cam.pitch),sp=Math.sin(
  eye=[cam.tgt[0]+cam.dist*cp*sy,cam.tgt[1]+cam.dist*sp,cam.tgt[2]+cam.dist*cp*cy];
  const up=[-sp*sy,cp,-sp*cy];
  const pr=M.persp(.6,a,.03,8);
- if(isMobile()){pr[9]=-.30}
+ if(isMobile()){pr[8]=0;pr[9]=-.30}
+ else{pr[8]=.28;pr[9]=0}
  const vw=M.look(eye,cam.tgt,up);VP=M.mul(pr,vw);IVP=M.inv(VP)}
 addEventListener('resize',()=>{if(!sel&&!cam.to)cam.dist=clamp(cam.dist,defDist()*.85,maxCamDist())});
 const TAU=Math.PI*2,wrapA=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI};
