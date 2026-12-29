@@ -28,54 +28,84 @@ body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 var(--sans);ove
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #stage.drag{cursor:grabbing}
 #stage.hit{cursor:pointer}
-header{position:fixed;top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));pointer-events:none;z-index:5}
-h1{font:700 28px/1 var(--serif);margin:0;letter-spacing:.02em;color:var(--gold)}
-header p{margin:6px 0 0;color:var(--mute);font-size:13px}
-#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,calc(env(safe-area-inset-bottom,0px) + 8px));display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 32px);z-index:6}
-button{font:600 14px var(--sans);color:var(--fg);background:rgba(42,29,27,.88);border:1px solid var(--line);border-radius:999px;padding:11px 20px;cursor:pointer;backdrop-filter:blur(6px);transition:border-color .2s,background-color .2s,color .2s}
-button.primary{background:var(--red);border-color:#ff5a4d55;color:#fff}
-button.icon-btn{width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:16px}
-button:hover{border-color:var(--gold)}
-button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#views{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px;z-index:5}
-#views button{padding:7px 14px;font-size:12.5px}
-#chips{position:fixed;left:max(14px,env(safe-area-inset-left,0px));top:84px;display:flex;flex-direction:column;gap:6px;z-index:5}
-#chips button{padding:7px 14px;font-size:12.5px;text-align:left}
-#chips button.on{border-color:var(--gold);color:var(--gold)}
-#panel{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 64px);width:min(340px,calc(100% - 28px));background:rgba(42,29,27,.92);border:1px solid var(--line);border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px);z-index:7}
-#panel h2{margin:0;font:700 20px var(--serif);color:var(--gold)}
-#panel p{margin:5px 0 6px;color:var(--fg);font-size:12.5px;line-height:1.45}
-#panel .meta{margin:0 0 11px;padding-top:7px;border-top:1px solid rgba(232,190,105,.18);color:var(--mute);font-size:12px;line-height:1.4}
-#panel .meta strong{color:var(--gold);font-weight:600}
-#panel .row{display:flex;flex-wrap:wrap;gap:6px}
-#panel button{padding:8px 13px;font-size:13px}
-#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 62px);color:var(--mute);font-size:12.5px;text-align:center;width:max-content;max-width:calc(100% - 32px);pointer-events:none;z-index:4}
+header{position:fixed;top:max(18px,env(safe-area-inset-top,0px));left:max(18px,env(safe-area-inset-left,0px));pointer-events:none;z-index:5;mix-blend-mode:screen}
+.brand-logo{display:block;width:118px;height:90px;object-fit:cover;object-position:top center;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;filter:invert(1) sepia(55%) saturate(190%) hue-rotate(355deg) brightness(106%) contrast(108%)}
+
+/* PNG UI overlays — only hotspot buttons capture pointer events */
+.ui-img{position:relative;pointer-events:none;user-select:none;-webkit-user-select:none;transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+.ui-img>img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.hs{position:absolute;background:transparent;border:none;padding:0;margin:0;border-radius:999px;cursor:pointer;pointer-events:auto;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background-color .16s,box-shadow .16s;-webkit-tap-highlight-color:transparent}
+.hs:hover{background:rgba(255,255,255,.12);transform:scale(1.04)}
+.hs:active{background:rgba(255,255,255,.22);transform:scale(.92)}
+.hs.is-bouncing{animation:btn-bounce .36s cubic-bezier(.34,1.56,.64,1)}
+.ui-pulse{animation:ui-tap .32s cubic-bezier(.34,1.56,.64,1)}
+.hs:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.hs.on{box-shadow:0 0 0 2px rgba(232,190,105,.9),0 0 14px rgba(232,190,105,.48)}
+
+@keyframes btn-bounce{
+  0%{transform:scale(.92)}
+  45%{transform:scale(1.08)}
+  75%{transform:scale(.98)}
+  100%{transform:scale(1)}
+}
+@keyframes ui-tap{
+  0%{transform:scale(.96)}
+  50%{transform:scale(1.03)}
+  100%{transform:scale(1)}
+}
+@keyframes card-in{
+  0%{opacity:0;transform:translateY(18px) scale(.94)}
+  65%{opacity:1;transform:translateY(-4px) scale(1.02)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes card-in-mob{
+  0%{opacity:0;transform:translate(-50%,22px) scale(.94)}
+  65%{opacity:1;transform:translate(-50%,-4px) scale(1.01)}
+  100%{opacity:1;transform:translate(-50%,0) scale(1)}
+}
+
+#ui-left{position:fixed;left:max(18px,env(safe-area-inset-left,0px));top:max(114px,calc(env(safe-area-inset-top,0px) + 100px));display:flex;flex-direction:column;align-items:center;gap:10px;z-index:6;pointer-events:none}
+#views-img{width:108px;aspect-ratio:1216/3308;filter:drop-shadow(0 8px 18px rgba(0,0,0,.32))}
+#audio-img{width:56px;aspect-ratio:1/1;border-radius:50%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.36));transition:transform .28s cubic-bezier(.34,1.56,.64,1),filter .2s,opacity .2s}
+#audio-img:hover{transform:scale(1.04)}
+#audio-img:active{transform:scale(.92)}
+#audio-img.is-muted{filter:grayscale(.55) brightness(.72) drop-shadow(0 6px 14px rgba(0,0,0,.36));opacity:.85}
+#audio-img.is-muted::after{content:"";position:absolute;left:18%;top:47%;width:64%;height:3.5px;border-radius:999px;background:rgba(255,236,210,.92);box-shadow:0 0 4px rgba(0,0,0,.7);transform:rotate(-45deg);pointer-events:none}
+
+#menu-hop-img{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));width:210px;aspect-ratio:2016/1984;z-index:6;filter:drop-shadow(0 10px 22px rgba(0,0,0,.32))}
+#menu-hop-img .hs{border-radius:16px}
+
+#card-wrap{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:min(336px,32vw);aspect-ratio:2198/1792;z-index:7;pointer-events:none;filter:drop-shadow(0 14px 28px rgba(0,0,0,.38))}
+#card-wrap.is-open{animation:card-in .34s cubic-bezier(.34,1.56,.64,1) both}
+.card-layer{position:absolute;inset:0;pointer-events:none}
+/* Cắt nhẹ mép ngoài góc dưới phải để loại bỏ ký hiệu ngôi sao Gemini mà không ảnh hưởng nút bấm */
+.card-layer>img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;clip-path:inset(4.2% 3.6% 4.8% 3.6% round 22px)}
+
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 10px));color:rgba(243,233,216,.84);font-size:12.5px;text-align:center;width:max-content;max-width:min(48vw,calc(100% - 32px));pointer-events:none;z-index:4;text-shadow:0 1px 6px rgba(0,0,0,.55)}
 #tip{position:fixed;pointer-events:none;background:rgba(27,21,20,.92);border:1px solid var(--line);color:var(--gold);padding:4px 10px;border-radius:6px;font:600 12px var(--sans);transform:translate(12px,-28px);z-index:9}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--gold);font:600 18px var(--serif);transition:opacity .4s;z-index:20}
 [hidden]:not([hidden=until-found i]){display:none!important}
 #err{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--fg);background:var(--bg);z-index:25}
 @media (max-width:768px){
-  h1{font-size:22px}
-  header p{font-size:12px}
-  #chips{top:70px}
-  #chips button,#views button{padding:6px 10px;font-size:11.5px}
-  #hint{display:none}
-  #panel{
-    left:12px;
-    right:12px;
-    width:calc(100% - 24px);
-    bottom:calc(max(16px,calc(env(safe-area-inset-bottom,0px) + 8px)) + 54px);
-    max-height:36vh;
+  header{top:max(10px,env(safe-area-inset-top,0px));left:max(10px,env(safe-area-inset-left,0px))}
+  .brand-logo{width:78px;height:60px}
+  #ui-left{left:max(10px,env(safe-area-inset-left,0px));top:max(76px,calc(env(safe-area-inset-top,0px) + 66px));gap:6px}
+  #views-img{width:62px}
+  #audio-img{width:40px}
+  #menu-hop-img{right:max(8px,env(safe-area-inset-right,0px));top:max(8px,env(safe-area-inset-top,0px));width:136px}
+  #card-wrap{
+    left:50%;
+    right:auto;
+    transform:translateX(-50%);
+    bottom:max(10px,env(safe-area-inset-bottom,0px));
+    width:min(316px,calc(100vw - 20px));
+    max-height:37vh;
     overflow-y:auto;
     -webkit-overflow-scrolling:touch;
-    padding:10px 12px;
-    border-radius:12px;
   }
-  #panel h2{font-size:16px}
-  #panel p{margin:3px 0 4px;font-size:11.5px;line-height:1.38}
-  #panel .meta{margin:0 0 8px;padding-top:5px;font-size:11px;line-height:1.35}
-  #panel .row{gap:5px}
-  #panel button{padding:6px 10px;font-size:11.5px}
+  #card-wrap.is-open{animation:card-in-mob .34s cubic-bezier(.34,1.56,.64,1) both}
+  .card-layer>img{clip-path:inset(4.2% 3.6% 4.8% 3.6% round 18px)}
+  #hint{display:none}
 }
 @media (prefers-reduced-motion:reduce){#load{transition:none}}
 </style>
@@ -83,43 +113,81 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <body>
 <canvas id="stage" aria-label="Mô hình 3D hộp quà Ngự Vị"></canvas>
 <header>
-  <h1>Ngự Vị</h1>
-  <p>Hộp quà bốn vị · kinh thành Huế</p>
+  <img src="./assets/logo-ngu-vi.jpg" alt="Ngự Vị" class="brand-logo" draggable="false" />
 </header>
 <div id="hint"></div>
-<div id="views" role="group" aria-label="Góc nhìn">
-  <button type="button" data-view="0.45,0.5">Mặc định</button>
-  <button type="button" data-view="0,1.5707">Trên</button>
-  <button type="button" data-view="0,-1.5707">Dưới</button>
-  <button type="button" data-view="0,0.12">Trước</button>
-  <button type="button" data-view="3.1416,0.12">Sau</button>
-  <button type="button" data-view="-1.5708,0.12">Trái</button>
-  <button type="button" data-view="1.5708,0.12">Phải</button>
-</div>
-<div id="chips" role="group" aria-label="Chọn hộp con">
-  <button type="button" data-box="Box_MutGung">Mứt gừng</button>
-  <button type="button" data-box="Box_BanhIn">Bánh in</button>
-  <button type="button" data-box="Box_MeXung">Mè xửng</button>
-  <button type="button" data-box="Box_MutHatSen">Mứt hạt sen</button>
-</div>
-<div id="panel" hidden>
-  <h2 id="pTitle"></h2>
-  <p id="pDesc"></p>
-  <div id="pMeta" class="meta"></div>
-  <div class="row">
-    <button type="button" id="bLid" class="primary"></button>
-    <button type="button" id="bPop"></button>
-    <button type="button" id="bCake"></button>
-    <button type="button" id="bOut"></button>
-    <button type="button" id="bRotL">⟲ Xoay trái</button>
-    <button type="button" id="bRotR">Xoay phải ⟳</button>
-    <button type="button" id="bBack">Bỏ chọn</button>
+
+<!-- Cột 7 nút góc nhìn + nút Loa bên trái -->
+<div id="ui-left">
+  <div id="views-img" class="ui-img" role="group" aria-label="Góc nhìn">
+    <img src="./assets/menu-goc-nhin.png" alt="Menu góc nhìn" draggable="false">
+    <button class="hs" type="button" data-view="0.45,0.5" aria-label="Mặc định" title="Mặc định" style="left:11%;top:5%;width:75%;height:11%"></button>
+    <button class="hs" type="button" data-view="0,1.5707" aria-label="Trên" title="Trên" style="left:11%;top:18.3%;width:75%;height:11%"></button>
+    <button class="hs" type="button" data-view="0,-1.5707" aria-label="Dưới" title="Dưới" style="left:11%;top:31.6%;width:75%;height:11%"></button>
+    <button class="hs" type="button" data-view="0,0.12" aria-label="Trước" title="Trước" style="left:11%;top:44.9%;width:75%;height:11%"></button>
+    <button class="hs" type="button" data-view="3.1416,0.12" aria-label="Sau" title="Sau" style="left:11%;top:58.2%;width:75%;height:11%"></button>
+    <button class="hs" type="button" data-view="-1.5708,0.12" aria-label="Trái" title="Trái" style="left:11%;top:71.4%;width:75%;height:11%"></button>
+    <button class="hs" type="button" data-view="1.5708,0.12" aria-label="Phải" title="Phải" style="left:11%;top:84.2%;width:75%;height:11%"></button>
+  </div>
+  <div id="audio-img" class="ui-img is-muted">
+    <img src="./assets/btn-loa.png" alt="Bật/Tắt nhạc nền" draggable="false">
+    <button id="bAudio" class="hs" type="button" title="Bật/Tắt nhạc nền" aria-label="Bật/Tắt nhạc nền" aria-pressed="false" style="inset:0"></button>
   </div>
 </div>
-<div id="dock">
-  <button id="bOpen" class="primary" type="button">Mở hộp</button>
-  <button id="bReset" type="button">Đặt lại</button>
-  <button id="bAudio" class="icon-btn" type="button" title="Bật/Tắt nhạc nền" aria-label="Bật/Tắt nhạc nền">🔇</button>
+
+<!-- Cụm chọn 5 hộp ở góc trên bên phải -->
+<div id="menu-hop-img" class="ui-img" role="group" aria-label="Chọn hộp">
+  <img src="./assets/menu-hop.png" alt="Menu chọn hộp" draggable="false">
+  <button class="hs" type="button" data-box="Box_MutGung" aria-label="Mứt gừng" title="Mứt gừng" style="left:11.5%;top:13%;width:37%;height:20.5%"></button>
+  <button class="hs" type="button" data-box="Box_BanhIn" aria-label="Bánh in" title="Bánh in" style="left:50.5%;top:13%;width:38%;height:20.5%"></button>
+  <button class="hs" type="button" id="bMainBox" aria-label="Hộp chính" title="Hộp chính" style="left:11.5%;top:34.5%;width:77%;height:25.5%"></button>
+  <button class="hs" type="button" data-box="Box_MeXung" aria-label="Mè xửng" title="Mè xửng" style="left:11.5%;top:62%;width:39%;height:20.5%"></button>
+  <button class="hs" type="button" data-box="Box_MutHatSen" aria-label="Mứt sen" title="Mứt sen" style="left:52%;top:62%;width:37%;height:20.5%"></button>
+</div>
+
+<!-- Thẻ thông tin PNG (mặc định ẩn; bật lên khi chọn hộp) -->
+<div id="card-wrap" hidden>
+  <div class="card-layer" data-card="main">
+    <img src="./assets/card-hop-chinh.png" alt="Hộp bánh mứt Ngự Vị" draggable="false">
+    <button class="hs" type="button" data-act="open" aria-label="Mở/Đóng nắp" title="Mở/Đóng nắp" style="left:8%;top:63.5%;width:41.5%;height:12%"></button>
+    <button class="hs" type="button" data-act="reset" aria-label="Đặt lại" title="Đặt lại" style="left:50.8%;top:63.5%;width:41.5%;height:12%"></button>
+  </div>
+  <div class="card-layer" data-card="Box_MutGung" hidden>
+    <img src="./assets/card-mut-gung.png" alt="Mứt gừng" draggable="false">
+    <button class="hs" type="button" data-act="lid" aria-label="Mở/Đóng nắp" title="Mở/Đóng nắp" style="left:8%;top:52%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="pop" aria-label="Nâng/Hạ lớp tranh" title="Nâng/Hạ lớp tranh" style="left:50.8%;top:52%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="out" aria-label="Tháo hộp ra/Đặt về chỗ" title="Tháo hộp ra/Đặt về chỗ" style="left:8%;top:65.2%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="rotL" aria-label="Xoay trái" title="Xoay trái" style="left:50.8%;top:65.2%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="rotR" aria-label="Xoay phải" title="Xoay phải" style="left:8%;top:78.5%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="back" aria-label="Bỏ chọn" title="Bỏ chọn" style="left:50.8%;top:78.5%;width:41.2%;height:11.2%"></button>
+  </div>
+  <div class="card-layer" data-card="Box_BanhIn" hidden>
+    <img src="./assets/card-banh-in.png" alt="Bánh in" draggable="false">
+    <button class="hs" type="button" data-act="lid" aria-label="Mở/Đóng nắp" title="Mở/Đóng nắp" style="left:8%;top:52%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="pop" aria-label="Nâng/Hạ lớp tranh" title="Nâng/Hạ lớp tranh" style="left:50.8%;top:52%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="cake" aria-label="Lấy bánh ra/Cất bánh vào" title="Lấy bánh ra/Cất bánh vào" style="left:8%;top:65.2%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="out" aria-label="Tháo hộp ra/Đặt về chỗ" title="Tháo hộp ra/Đặt về chỗ" style="left:50.8%;top:65.2%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="rotR" aria-label="Xoay phải" title="Xoay phải" style="left:8%;top:78.5%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="rotL" aria-label="Xoay trái" title="Xoay trái" style="left:50.8%;top:78.5%;width:41.2%;height:11.2%"></button>
+  </div>
+  <div class="card-layer" data-card="Box_MeXung" hidden>
+    <img src="./assets/card-me-xung.png" alt="Mè xửng" draggable="false">
+    <button class="hs" type="button" data-act="lid" aria-label="Mở/Đóng nắp" title="Mở/Đóng nắp" style="left:8%;top:52%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="pop" aria-label="Nâng/Hạ lớp tranh" title="Nâng/Hạ lớp tranh" style="left:50.8%;top:52%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="cake" aria-label="Lấy bánh ra/Cất bánh vào" title="Lấy bánh ra/Cất bánh vào" style="left:8%;top:65.2%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="out" aria-label="Tháo hộp ra/Đặt về chỗ" title="Tháo hộp ra/Đặt về chỗ" style="left:50.8%;top:65.2%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="rotR" aria-label="Xoay phải" title="Xoay phải" style="left:8%;top:78.5%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="rotL" aria-label="Xoay trái" title="Xoay trái" style="left:50.8%;top:78.5%;width:41.2%;height:11.2%"></button>
+  </div>
+  <div class="card-layer" data-card="Box_MutHatSen" hidden>
+    <img src="./assets/card-mut-sen.png" alt="Mứt sen" draggable="false">
+    <button class="hs" type="button" data-act="lid" aria-label="Mở/Đóng nắp" title="Mở/Đóng nắp" style="left:8%;top:52%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="pop" aria-label="Nâng/Hạ lớp tranh" title="Nâng/Hạ lớp tranh" style="left:50.8%;top:52%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="cake" aria-label="Lấy bánh ra/Cất bánh vào" title="Lấy bánh ra/Cất bánh vào" style="left:8%;top:65.2%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="out" aria-label="Tháo hộp ra/Đặt về chỗ" title="Tháo hộp ra/Đặt về chỗ" style="left:50.8%;top:65.2%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="rotR" aria-label="Xoay phải" title="Xoay phải" style="left:8%;top:78.5%;width:41.2%;height:11.2%"></button>
+    <button class="hs" type="button" data-act="rotL" aria-label="Xoay trái" title="Xoay trái" style="left:50.8%;top:78.5%;width:41.2%;height:11.2%"></button>
+  </div>
 </div>
 <div id="tip" hidden></div>
 <div id="load">Đang tải mô hình…</div>
@@ -493,38 +561,80 @@ function pup(e){if(!drag)return;const d=drag;drag=null;cv.classList.remove('drag
    if(Math.hypot(b.pos[0],b.pos[1])<.055){b.tgt=[0,0];b.ryt=0}
    else if(restBase(wx,wz)>.07)b.tgt=[b.out[0]*OUTD*1.3,b.out[1]*OUTD*1.3];
    else b.tgt=b.pos.slice()}}
- else if(d.hit&&d.hit.kind==='lid'&&d.moved<6)setOpen(Tt===0)}
+ else if(d.hit&&d.hit.kind==='lid'&&d.moved<6)setOpen(Tt===0)
+ else if(!d.hit&&d.moved<6&&activeCard)deselect()}
 cv.addEventListener('pointerdown',pdown);cv.addEventListener('pointermove',pmove);cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
 cv.addEventListener('pointerleave',()=>{hover=null;hoverLid=false;$('tip').hidden=true});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(drag&&drag.box){rotBox(drag.box,-e.deltaY*.004);return}cam.dist=Math.max(.3,Math.min(maxCamDist(),cam.dist*Math.exp(e.deltaY*.0012)))},{passive:false});
 const tp=new Map();cv.addEventListener('pointerdown',e=>tp.set(e.pointerId,[e.clientX,e.clientY]));
 cv.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;const o=tp.get(e.pointerId);tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){const a=[...tp.values()];const dn=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);const q=a[0][0]===e.clientX&&a[0][1]===e.clientY?a[1]:a[0];const so=Math.hypot(o[0]-q[0],o[1]-q[1]);if(so>0&&dn>0)cam.dist=Math.max(.3,Math.min(maxCamDist(),cam.dist*so/dn))}});
 for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>tp.delete(e.pointerId));
-function setOpen(v){Tt=v?2.5:0;if(!v){for(const b of boxes){b.held=false;b.tgt=[0,0];b.lt=0;b.pt=0;b.kt=0;b.ryt=0}deselect()}$('bOpen').textContent=v?'Đóng hộp':'Mở hộp'}
+let activeCard=null;
+function showCard(key){
+ const wrap=$('card-wrap');if(!wrap)return;
+ if(!key){wrap.hidden=true;wrap.classList.remove('is-open');activeCard=null;return}
+ activeCard=key;
+ for(const el of document.querySelectorAll('.card-layer'))el.hidden=el.dataset.card!==key;
+ wrap.hidden=false;
+ wrap.classList.remove('is-open');
+ void wrap.offsetWidth;
+ wrap.classList.add('is-open');
+}
+function hideCard(){showCard(null)}
+function resetAll(){for(const b of boxes){b.held=false;b.tgt=[0,0];b.lt=0;b.pt=0;b.kt=0;b.ryt=0}sel=null;hideCard();syncUI();viewTo(.45,.5,{tgt:[0,.085,0],dist:defDist()})}
+function setOpen(v){Tt=v?2.5:0;if(!v){for(const b of boxes){b.held=false;b.tgt=[0,0];b.lt=0;b.pt=0;b.kt=0;b.ryt=0}deselect()}}
 function toggleLid(b){b.lt=b.lt?0:1;if(!b.lt){b.pt=0;b.kt=0}}
 function toggleCake(b){b.kt=b.kt?0:1;if(b.kt)b.lt=1}
 function togglePop(b){if(b.pt)b.pt=0;else{b.pt=1;b.lt=1}}
 function rotBox(b,a){b.ryt+=a}
 function toggleOut(b){const far=Math.hypot(b.pos[0],b.pos[1])>.03;if(far){b.lt=0;b.pt=0;b.kt=0;b.ryt=0;b.tgt=[0,0]}else b.tgt=[b.out[0]*OUTD*1.3,b.out[1]*OUTD*1.3]}
-function selectBox(b){if(!isOpen()&&Tt===0)setOpen(true);sel=b;focus(b);$('panel').hidden=false;$('pTitle').textContent=b.label;$('pDesc').textContent=b.desc;$('pMeta').innerHTML='<strong>Nguyên liệu:</strong> '+b.ingredients;syncUI()}
-function deselect(){sel=null;$('panel').hidden=true;viewTo(cam.yaw,.5,{tgt:[0,.085,0],dist:defDist()});syncUI()}
+function selectBox(b){if(!isOpen()&&Tt===0)setOpen(true);sel=b;focus(b);showCard(b.key);syncUI()}
+function deselect(){sel=null;hideCard();viewTo(cam.yaw,.5,{tgt:[0,.085,0],dist:defDist()});syncUI()}
 function focus(b){const o=b.n.t0,wx=o[0]+b.pos[0],wz=o[2]+b.pos[1];viewTo(Math.atan2(b.out[0],b.out[1]),1.0,{tgt:[wx,.1,wz],dist:focusDist()})}
-function syncUI(){for(const c of document.querySelectorAll('[data-box]'))c.classList.toggle('on',!!sel&&sel.key===c.dataset.box);
- if(sel){$('bLid').textContent=sel.lt?'Đóng nắp':'Mở nắp';$('bPop').textContent=sel.pt?'Hạ lớp tranh':'Nâng lớp tranh';$('bCake').textContent=sel.kt?'Cất bánh vào':'Lấy bánh ra';$('bOut').textContent=Math.hypot(sel.pos[0],sel.pos[1])>.03?'Đặt hộp về chỗ':'Tháo hộp ra'}}
-$('bCake').onclick=()=>{if(sel){toggleCake(sel);syncUI()}};$('bLid').onclick=()=>sel&&toggleLid(sel);$('bPop').onclick=()=>sel&&togglePop(sel);$('bOut').onclick=()=>{if(sel){toggleOut(sel);const b=sel;setTimeout(()=>focus(b),30)}};$('bBack').onclick=deselect;$('bRotL').onclick=()=>sel&&rotBox(sel,Math.PI/4);$('bRotR').onclick=()=>sel&&rotBox(sel,-Math.PI/4);
-for(const c of document.querySelectorAll('[data-box]'))c.onclick=()=>selectBox(boxes.find(b=>b.key===c.dataset.box));
+function syncUI(){
+ for(const c of document.querySelectorAll('[data-box]'))c.classList.toggle('on',!!sel&&sel.key===c.dataset.box&&activeCard===c.dataset.box);
+ const mb=$('bMainBox');if(mb)mb.classList.toggle('on',!sel&&activeCard==='main');
+}
+for(const btn of document.querySelectorAll('.hs'))btn.addEventListener('click',()=>{
+ btn.classList.remove('is-bouncing');void btn.offsetWidth;btn.classList.add('is-bouncing');
+ btn.addEventListener('animationend',()=>btn.classList.remove('is-bouncing'),{once:true});
+ const box=btn.closest('.ui-img,.card-layer');
+ if(box&&box.id!=='card-wrap'){box.classList.remove('ui-pulse');void box.offsetWidth;box.classList.add('ui-pulse');box.addEventListener('animationend',()=>box.classList.remove('ui-pulse'),{once:true})}
+});
+for(const btn of document.querySelectorAll('[data-act]'))btn.onclick=()=>{
+ const a=btn.dataset.act;
+ if(a==='open')setOpen(Tt===0);
+ else if(a==='reset')resetAll();
+ else if(a==='back')deselect();
+ else if(sel){
+  if(a==='lid')toggleLid(sel);
+  else if(a==='pop')togglePop(sel);
+  else if(a==='cake')toggleCake(sel);
+  else if(a==='out'){toggleOut(sel);const b=sel;setTimeout(()=>focus(b),30)}
+  else if(a==='rotL')rotBox(sel,Math.PI/4);
+  else if(a==='rotR')rotBox(sel,-Math.PI/4);
+  syncUI();
+ }
+};
+for(const c of document.querySelectorAll('[data-box]'))c.onclick=()=>{
+ const key=c.dataset.box;
+ if(activeCard===key){deselect();return}
+ selectBox(boxes.find(b=>b.key===key));
+};
+const bMainBox=$('bMainBox');if(bMainBox)bMainBox.onclick=()=>{
+ if(activeCard==='main'){deselect();return}
+ sel=null;viewTo(.45,.5,{tgt:[0,.085,0],dist:defDist()});showCard('main');syncUI();
+};
 let lastHint='';
 function setHint(){syncUI();const h=isOpen()?sel?'Bấm nắp để mở · bấm tranh để nâng · kéo để di chuyển · giữ hộp + cuộn chuột hoặc Q/E để xoay hộp':'Bấm vào một hộp con để chọn · bấm nắp hộp lớn để đóng · kéo nền để xoay':'Bấm vào nắp để mở · kéo để xoay mọi hướng · cuộn để phóng to';if(h!==lastHint){lastHint=h;$('hint').textContent=h}}
-$('bOpen').onclick=()=>setOpen(Tt===0);
-$('bReset').onclick=()=>{for(const b of boxes){b.held=false;b.tgt=[0,0];b.lt=0;b.pt=0;b.kt=0;b.ryt=0}sel=null;$('panel').hidden=true;syncUI();viewTo(.45,.5,{tgt:[0,.085,0],dist:defDist()})};
 for(const v of document.querySelectorAll('[data-view]')){v.onclick=()=>{const[y,p]=v.dataset.view.split(',').map(Number);viewTo(y,p,isMobile()?{dist:defDist(),tgt:[0,.085,0]}:undefined)}}
 addEventListener('keydown',e=>{if(sel&&(e.code==='KeyQ'||e.code==='KeyE'))rotBox(sel,e.code==='KeyQ'?Math.PI/4:-Math.PI/4);if(e.code==='Space'&&e.target===document.body){e.preventDefault();setOpen(Tt===0)}});
 /* ---------- audio ---------- */
-const bAudio=$('bAudio'),bgm=$('bgm');
+const bAudio=$('bAudio'),audioImg=$('audio-img'),bgm=$('bgm');
 const UNLOCK_EVENTS=['pointerdown','click','touchstart','keydown'];
 let userMuted=false,unlockBound=false;
 bgm.volume=.4;
-function syncAudioUI(playing){bAudio.textContent=playing?'🔊':'🔇';bAudio.setAttribute('aria-pressed',playing?'true':'false')}
+function syncAudioUI(playing){if(audioImg)audioImg.classList.toggle('is-muted',!playing);bAudio.setAttribute('aria-pressed',playing?'true':'false')}
 function removeUnlock(){if(!unlockBound)return;unlockBound=false;UNLOCK_EVENTS.forEach(ev=>document.removeEventListener(ev,onFirstInteract,true))}
 function onFirstInteract(e){if(e&&e.target&&typeof e.target.closest==='function'&&e.target.closest('#bAudio'))return;if(userMuted||!bgm.paused){removeUnlock();return}tryAutoPlay(true)}
 function bindUnlock(){if(unlockBound)return;unlockBound=true;UNLOCK_EVENTS.forEach(ev=>document.addEventListener(ev,onFirstInteract,{capture:true,passive:true}))}
